@@ -1,202 +1,215 @@
-const API_BASE = "https://portfolio-api-three-black.vercel.app/api/v1";
-
 /**
- * Obtener proyectos públicos de un usuario
- * @param {string} itsonId - ID de Itson (6 dígitos)
- * @returns {Promise<Array>} Array de proyectos
+ * Portafolio script
+ * - Muestra perfil y proyectos del usuario autenticado en BackOffice
+ * - Si no hay sesión, usa `personal.json` como fallback
+ * - Asume que `../services.js` está incluido y provee: getProjects(), getUser(), isAuthenticated()
  */
-async function getPublicProjects(itsonId) {
-  try {
-    const res = await fetch(`${API_BASE}/publicProjects/${itsonId}`);
-    const text = await res.text();
-    let data;
-    try {
-      data = text ? JSON.parse(text) : null;
-    } catch (err) {
-      data = text;
-    }
 
-    if (!res.ok) {
-      const msg =
-        (data && data.message) ||
-        (typeof data === "string" ? data : "Error al obtener proyectos");
-      throw new Error(msg);
-    }
-
-    return data || [];
-  } catch (error) {
-    console.error("Error fetching public projects:", error);
-    throw error;
-  }
+// Escapar para seguridad
+function escapeHtml(str) {
+  const div = document.createElement('div');
+  div.textContent = str || '';
+  return div.innerHTML;
 }
 
-/**
- * Validar que el Itson ID sea válido (6 dígitos)
- */
-function isValidItsonId(itsonId) {
-  return /^\d{6}$/.test(itsonId);
-}
-
-/**
- * Mostrar mensaje de búsqueda
- */
-function showMessage(message, type) {
-  const msgElement = document.getElementById("searchMessage");
-  msgElement.textContent = message;
-  msgElement.className = `search-message ${type}`;
-}
-
-/**
- * Renderizar proyectos en la página
- */
 function renderProjects(projects) {
-  const container = document.getElementById("projectsContainer");
+  const container = document.getElementById('projectsContainer');
+  if (!container) return;
 
   if (!projects || projects.length === 0) {
-    container.innerHTML =
-      '<p class="no-projects">No se encontraron proyectos para este usuario</p>';
+    container.innerHTML = '<p class="no-projects">No hay proyectos para mostrar.</p>';
     return;
   }
 
   container.innerHTML = projects
-    .map(
-      (project) => `
-    <div class="project-card">
-      <div class="project-image">
-        ${
-          project.images && project.images[0]
-            ? `<img src="${project.images[0]}" alt="${project.title}">`
-            : '<span>📁</span>'
-        }
-      </div>
-      <div class="project-content">
-        <h3>${escapeHtml(project.title || "Sin título")}</h3>
-        <p>${escapeHtml(project.description || "Sin descripción")}</p>
-        
-        ${
-          project.technologies && project.technologies.length > 0
-            ? `
-          <div class="project-technologies">
-            ${project.technologies
-              .map((tech) => `<span class="tech-badge">${escapeHtml(tech)}</span>`)
-              .join("")}
+    .map(project => {
+      // soportar ambas estructuras: { title, description, technologies, repository, images[] }
+      // o la variante en español desde personal.json: { titulo, descripcion, tecnologias, repositorio, imagen }
+      const img = (project.images && project.images[0]) || project.imagen || project.image || project.images || '';
+      const title = project.title || project.titulo || 'Sin título';
+      const description = project.description || project.descripcion || '';
+      const techArray = project.technologies || project.tecnologias || [];
+      const repo = project.repository || project.repositorio || project.repo || '';
+
+      const techs = techArray && techArray.length
+        ? `<div class="project-technologies">${techArray.map(t=>`<span class="tech-badge">${escapeHtml(t)}</span>`).join('')}</div>`
+        : '';
+
+      const repoBtn = repo ? `<a href="${escapeHtml(repo)}" target="_blank" rel="noopener noreferrer" class="btn-link btn-repo">🔗 Repositorio</a>` : '';
+
+      return `
+        <div class="project-card">
+          ${img ? `<div class="project-image"><img src="${img}" alt="${escapeHtml(title)}"></div>` : `<div class="project-image"><span>📁</span></div>`}
+          <div class="project-content">
+            <h3>${escapeHtml(title)}</h3>
+            <p>${escapeHtml(description)}</p>
+            ${techs}
+            <div class="project-links">${repoBtn}</div>
           </div>
-        `
-            : ""
-        }
-        
-        <div class="project-links">
-          ${
-            project.repository
-              ? `<a href="${project.repository}" target="_blank" rel="noopener noreferrer" class="btn-link btn-repo">🔗 Repositorio</a>`
-              : ""
-          }
         </div>
-      </div>
-    </div>
-  `
-    )
-    .join("");
+      `;
+    })
+    .join('');
 }
 
-/**
- * Escapar caracteres HTML para evitar XSS
- */
-function escapeHtml(str) {
-  const div = document.createElement("div");
-  div.textContent = str;
-  return div.innerHTML;
+function applyProfileToDOM(data) {
+  // elementos esperados en index.html
+  const fotoEl = document.getElementById('fotoPerfil');
+  const nombreEl = document.getElementById('nombrePerfil');
+  const puestoEl = document.getElementById('puestoPerfil');
+  const bioEl = document.getElementById('bioPerfil');
+  const githubEl = document.getElementById('githubLink');
+  const linkedinEl = document.getElementById('linkedinLink');
+  const emailEl = document.getElementById('emailLink');
+
+  if (fotoEl) {
+    fotoEl.src = data.foto || data.fotoperfil || data.photo || data.avatar || 'fotoperfil.jpg';
+    // if image fails to load, fallback to default
+    fotoEl.onerror = function () {
+      if (this.src && !this.dataset._fallback) {
+        this.dataset._fallback = '1';
+        this.src = 'fotoperfil.jpg';
+      }
+    };
+  }
+  if (nombreEl) nombreEl.textContent = data.nombre || data.name || data.username || '';
+  if (puestoEl) puestoEl.textContent = data.puesto || data.title || data.role || '';
+  if (bioEl) bioEl.textContent = data.bio || data.description || '';
+
+  if (githubEl) githubEl.href = data.github || data.githubUrl || data.github_link || '#';
+  if (linkedinEl) linkedinEl.href = data.linkedin || data.linkedinUrl || data.linkedin_link || '#';
+  if (emailEl) emailEl.href = data.email ? `mailto:${data.email}` : (data.correo ? `mailto:${data.correo}` : '#');
 }
 
-/**
- * Cargar y mostrar datos personales desde `personal.json` por defecto
- */
-async function loadPersonal() {
+async function loadFallbackPersonal() {
   try {
+    // First try: embedded JSON in the page (helps when opening via file://)
+    const embedded = document.getElementById('personalJsonData');
+    if (embedded && embedded.textContent && embedded.textContent.trim()) {
+      try {
+        const data = JSON.parse(embedded.textContent);
+        return { projects: data.proyectos || data.projects || [], profile: data };
+      } catch (e) {
+        console.warn('Embedded personalJsonData found but JSON parse failed', e);
+        // fall through to fetch
+      }
+    }
+
+    // Fallback: try fetch from same folder
     const res = await fetch('./personal.json');
+    if (!res.ok) {
+      console.warn('Fetch personal.json not ok', res.status);
+      return { projects: [], profile: {} };
+    }
     const text = await res.text();
     const data = text ? JSON.parse(text) : null;
-
-    if (!data) {
-      document.getElementById('personalProfile').innerHTML = '<p>No se encontró personal.json</p>';
-      return;
-    }
-
-    renderProfile(data);
-    renderProjects(data.proyectos || data.projects || []);
+    if (!data) return { projects: [], profile: {} };
+    return { projects: data.proyectos || data.projects || [], profile: data };
   } catch (err) {
-    console.error('Error cargando personal.json', err);
-    document.getElementById('personalProfile').innerHTML = '<p>Error cargando perfil personal</p>';
-    renderProjects([]);
+    console.warn('No se pudo leer personal.json', err);
+    return { projects: [], profile: {} };
   }
 }
 
-/**
- * Renderizar sección de perfil personal
- */
-function renderProfile(data) {
-  const container = document.getElementById('personalProfile');
-  const estudios = (data.estudios || []).map(s => `<li>${escapeHtml(s.institucion)} — ${escapeHtml(s.grado)} (${escapeHtml(s.periodo)})</li>`).join('');
-  const trabajos = (data.trabajos || []).map(t => `<li>${escapeHtml(t.empresa)} — ${escapeHtml(t.puesto)} (${escapeHtml(t.periodo)})</li>`).join('');
-  const techs = (data.tecnologias || data.technologies || []).map(t => `<span class="tech-badge">${escapeHtml(t)}</span>`).join(' ');
-
-  container.innerHTML = `
-    <div class="profile">
-      <h2>${escapeHtml(data.nombre || data.name || '')}</h2>
-      <h3>${escapeHtml(data.titulo || '')}</h3>
-      <p>${escapeHtml(data.bio || '')}</p>
-
-      <div class="profile-meta" style="margin-top:1rem;">
-        <strong>Estudios</strong>
-        <ul>${estudios}</ul>
-        <strong>Experiencia</strong>
-        <ul>${trabajos}</ul>
-        <strong>Tecnologías</strong>
-        <div style="margin-top:0.5rem">${techs}</div>
-      </div>
-    </div>
-  `;
-}
-
-// Cargar perfil personal al inicio
-document.addEventListener('DOMContentLoaded', () => {
-  loadPersonal();
-});
-
-/**
- * Manejar la búsqueda de proyectos (por Itson ID)
- */
-document.getElementById("searchForm").addEventListener("submit", async (e) => {
-  e.preventDefault();
-
-  const itsonId = document.getElementById("itsonId").value.trim();
-
-  if (!isValidItsonId(itsonId)) {
-    showMessage("Ingresa un Itson ID válido (6 dígitos)", "error");
-    return;
-  }
-
+// Cargar página: preferir datos desde BackOffice si hay sesión
+document.addEventListener('DOMContentLoaded', async () => {
+  // 1) profile from local user if available
+  let profileFromUser = null;
   try {
-    showMessage("Buscando proyectos...", "loading");
-
-    const projects = await getPublicProjects(itsonId);
-
-    if (!projects || projects.length === 0) {
-      showMessage(
-        "No se encontraron proyectos para este usuario",
-        "error"
-      );
-      renderProjects([]);
-    } else {
-      showMessage(
-        `Se encontraron ${projects.length} proyecto(s)`,
-        "success"
-      );
-      renderProjects(projects);
+    if (typeof getUser === 'function') {
+      profileFromUser = getUser();
+    } else if (localStorage.getItem('user')) {
+      profileFromUser = JSON.parse(localStorage.getItem('user'));
     }
-  } catch (error) {
-    console.error("Error:", error);
-    showMessage(`Error: ${error.message}`, "error");
-    renderProjects([]);
+  } catch (err) {
+    console.warn('Error leyendo usuario desde localStorage', err);
+  }
+
+  // 2) projects: if authenticated, fetch from API (BackOffice); else fallback to personal.json
+  let projects = [];
+  let fallback = { projects: [], profile: {} };
+
+  if (typeof isAuthenticated === 'function' && isAuthenticated()) {
+    try {
+      if (typeof getProjects === 'function') {
+        projects = await getProjects();
+      }
+    } catch (err) {
+      console.error('Error obteniendo proyectos desde API:', err);
+      // try fallback
+      fallback = await loadFallbackPersonal();
+      projects = fallback.projects || [];
+    }
+  } else {
+    fallback = await loadFallbackPersonal();
+    projects = fallback.projects || [];
+  }
+
+  // Merge profile: use fallback values and let profileFromUser override only provided fields
+  const mergedProfile = Object.assign({}, fallback.profile || {}, profileFromUser || {});
+  // Debugging logs: print profiles to console to help identify missing fields
+  try {
+    console.log('Portafolio: profileFromUser =', profileFromUser);
+    console.log('Portafolio: fallback.profile =', fallback.profile);
+    console.log('Portafolio: mergedProfile =', mergedProfile);
+  } catch (e) {
+    // ignore
+  }
+  applyProfileToDOM(mergedProfile);
+  renderProjects(projects);
+
+  // Fill debug panel (if present) with readable JSON
+  try {
+    const showDebug = new URLSearchParams(window.location.search).get('debug') === '1';
+    const debugPanel = document.getElementById('debugPanel');
+    const debugEl = document.getElementById('debugContent');
+    if (!showDebug && debugPanel) {
+      debugPanel.style.display = 'none';
+    }
+    if (showDebug && debugEl) {
+      const out = {
+        profileFromUser: profileFromUser || null,
+        fallbackProfile: fallback.profile || null,
+        mergedProfile: mergedProfile || null,
+        projects: projects || []
+      };
+      debugEl.textContent = JSON.stringify(out, null, 2);
+      const closeBtn = document.getElementById('debugClose');
+      if (closeBtn) {
+        closeBtn.addEventListener('click', function () {
+          if (debugPanel) debugPanel.style.display = 'none';
+        });
+      }
+    }
+  } catch (err) {
+    // ignore
+  }
+
+  // Conocimientos: renderizar si vienen de mergedProfile.tecnologias o fallback
+  const conocimientosContainer = document.getElementById('conocimientosContainer');
+  const techs = mergedProfile.tecnologias || mergedProfile.tecnology || mergedProfile.technologies || [];
+  if (conocimientosContainer) {
+    conocimientosContainer.innerHTML = techs.length
+      ? techs.map(t => `<div class="tech-item"><i class="fas fa-code"></i><p>${escapeHtml(t)}</p></div>`).join('')
+      : '<p style="color: #9ca3af; text-align:center;">No hay conocimientos listados.</p>';
+  }
+
+  // Contact form handling (simple, client-side)
+  const contactForm = document.getElementById('contactForm');
+  if (contactForm) {
+    contactForm.addEventListener('submit', function (e) {
+      e.preventDefault();
+      const name = document.getElementById('contactName').value.trim();
+      const email = document.getElementById('contactEmail').value.trim();
+      const message = document.getElementById('contactMessage').value.trim();
+      const out = document.getElementById('contactMessage');
+      if (!name || !email || !message) {
+        if (out) { out.textContent = 'Completa todos los campos.'; out.className = 'search-message error'; }
+        return;
+      }
+      // Simple feedback — no backend configured here
+      if (out) { out.textContent = 'Mensaje enviado. Gracias!'; out.className = 'search-message success'; }
+      contactForm.reset();
+    });
   }
 });

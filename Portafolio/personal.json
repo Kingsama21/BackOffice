@@ -1,28 +1,50 @@
 {
   "nombre": "Rafael García",
-  "titulo": "Desarrollador Frontend / FullStack",
-  "bio": "Estudiante de Ingeniería en Sistemas en ITSON. Me apasiona construir interfaces limpias y conectar frontends con APIs REST.",
+  "puesto": "Desarrollador Frontend",
+  "foto": "fotoperfil.jpg",
+  "bio": "Estudiante de Ingeniería en Sistemas en ITSON. Apasionado por construir interfaces limpias y funcionales. Especializado en JavaScript, HTML5 y CSS3. Siempre buscando aprender nuevas tecnologías y mejorar mis habilidades.",
   "estudios": [
     { "institucion": "ITSON", "grado": "Ingeniería en Sistemas", "periodo": "2021 - Presente" }
   ],
-  "trabajos": [
-    { "empresa": "Proyecto Freelance", "puesto": "Desarrollador Web", "periodo": "2024" }
+  "experiencia": [
+    { "empresa": "Freelance", "puesto": "Desarrollador Backend", "periodo": "2024 - Presente", "descripcion": "Desarrollo de sitios web y aplicaciones con JavaScript y Node.js" }
   ],
-  "tecnologias": ["JavaScript", "HTML5", "CSS3", "Node.js", "Express", "MongoDB"],
+  "conocimientos": [
+    "JavaScript",
+    "HTML5",
+    "CSS3",
+    "Node.js",
+    "Express.js",
+    "MongoDB",
+    "APIs REST",
+    "Git/GitHub",
+    "Responsive Design",
+    "React (en aprendizaje)"
+  ],
   "proyectos": [
     {
-      "title": "Sistema de Tareas",
-      "description": "Aplicación para gestionar tareas con autenticación y CRUD completo.",
-      "technologies": ["JavaScript", "Node.js", "Express", "MongoDB"],
-      "repository": "https://github.com/Kingsama21/todo-app",
-      "images": ["../background2.jpg"]
+      "titulo": "Reserva App",
+      "descripcion": "Aplicacion para reservar eventos tipo fiesta",
+      "tecnologias": ["Python", "SQLite"],
+      "repositorio": "https://github.com/Kingsama21/todo-app",
+      "demo": "",
+      "imagen": "fotoperfil.jpg"
     },
     {
-      "title": "Portafolio Personal",
-      "description": "Esta página que muestra mis proyectos y datos personales.",
-      "technologies": ["HTML", "CSS", "JavaScript"],
-      "repository": "https://github.com/Kingsama21/BackOffice",
-      "images": ["../background2.jpg"]
+      "titulo": "BackOffice Portafolio",
+      "descripcion": "Dashboard personal para gestionar proyectos, con sistema de autenticación y panel administrativo.",
+      "tecnologias": ["HTML5", "CSS3", "JavaScript", "Vanilla JS"],
+      "repositorio": "https://github.com/Kingsama21/BackOffice",
+      "demo": "https://kingsama21.github.io/BackOffice/",
+      "imagen": "fotoperfil.jpg"
+    },
+    {
+      "titulo": "Supplex",
+      "descripcion": "Punto de venta para suplementacion.",
+      "tecnologias": ["Python"],
+      "repositorio": "https://github.com/Kingsama21/Supplex",
+      "demo": "",
+      "imagen": "fotoperfil.jpg"
     }
   ]
 }

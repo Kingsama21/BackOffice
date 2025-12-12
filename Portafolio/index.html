@@ -4,64 +4,163 @@
     <meta charset="UTF-8">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Mi Portafolio - Proyectos</title>
+    <title>Mi Portafolio</title>
     <link rel="stylesheet" href="../Styles/variables.css">
     <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 </head>
 <body>
     <div class="background-overlay"></div>
     
+    <nav class="navbar">
+        <div class="navbar-container">
+            <a href="../Home.html" class="navbar-brand">← BackOffice</a>
+            <ul class="navbar-menu">
+                <li><a href="#sobre-mi">Sobre mí</a></li>
+                <li><a href="#conocimientos">Conocimientos</a></li>
+                <li><a href="#proyectos">Proyectos</a></li>
+                <li><a href="#contacto">Contacto</a></li>
+            </ul>
+        </div>
+    </nav>
+
     <main class="container">
-        <!-- Header -->
-        <header class="header">
-            <div class="header-content">
-                <h1 class="title">Mi Portafolio</h1>
-                <p class="subtitle">Descubre mis proyectos</p>
-            </div>
-        </header>
-
-        <!-- Sección personal (por defecto) -->
-        <section id="personalSection" class="card" style="margin-bottom:1.5rem;">
-            <div id="personalProfile">
-                <!-- El contenido se genera desde script.js cargando personal.json -->
-                <p>Cargando mi perfil...</p>
-            </div>
-        </section>
-
-        <!-- Sección de búsqueda (opcional) -->
-        <section class="search-section">
-            <div class="search-container">
-                <h2>Buscar Portafolio por Itson ID</h2>
-                <form id="searchForm">
-                    <div class="form-group">
-                        <label for="itsonId">Ingresa el Itson ID (6 dígitos):</label>
-                        <input 
-                            type="text" 
-                            id="itsonId" 
-                            placeholder="Ej: 123456" 
-                            maxlength="6"
-                            pattern="[0-9]{6}"
-                        >
+        <!-- SECCIÓN: Sobre mí -->
+        <section id="sobre-mi" class="section about-section">
+            <div class="about-container">
+                <div class="about-image">
+                    <img id="fotoPerfil" src="fotoperfil.jpg" alt="Foto de perfil">
+                </div>
+                <div class="about-content">
+                    <h1 id="nombrePerfil">Rafael García</h1>
+                    <h2 id="puestoPerfil">Desarrollador Web</h2>
+                    <p id="bioPerfil">Bio aquí...</p>
+                    <div class="social-links">
+                        <a id="githubLink" href="#" target="_blank" title="GitHub">
+                            <i class="fab fa-github"></i>
+                        </a>
+                        <a id="linkedinLink" href="#" target="_blank" title="LinkedIn">
+                            <i class="fab fa-linkedin"></i>
+                        </a>
+                        <a id="emailLink" href="#" title="Email">
+                            <i class="fas fa-envelope"></i>
+                        </a>
                     </div>
-                    <button type="submit" class="btn-search">Buscar Proyectos</button>
-                </form>
-                <div id="searchMessage" class="search-message"></div>
+                </div>
             </div>
         </section>
 
-        <!-- Sección de proyectos (usada tanto para personal como para búsqueda) -->
-        <section class="projects-section">
+        <!-- SECCIÓN: Conocimientos -->
+        <section id="conocimientos" class="section">
+            <h2>Conocimientos</h2>
+            <div id="conocimientosContainer" class="conocimientos-grid">
+                <!-- Se genera desde script.js -->
+            </div>
+        </section>
+
+        <!-- SECCIÓN: Proyectos -->
+        <section id="proyectos" class="section">
+            <h2>Proyectos</h2>
             <div id="projectsContainer" class="projects-grid">
                 <p class="no-projects">Cargando proyectos...</p>
             </div>
         </section>
 
+        <!-- SECCIÓN: Contacto -->
+        <section id="contacto" class="section contact-section">
+            <h2>Contacto</h2>
+            <div class="contact-container">
+                <form id="contactForm" class="contact-form">
+                    <div class="form-group">
+                        <label for="contactName">Nombre</label>
+                        <input type="text" id="contactName" placeholder="Tu nombre" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="contactEmail">Correo</label>
+                        <input type="email" id="contactEmail" placeholder="Tu correo" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="contactMessage">Mensaje</label>
+                        <textarea id="contactMessage" placeholder="Tu mensaje" rows="5" required></textarea>
+                    </div>
+                    <button type="submit" class="btn-search">Enviar</button>
+                </form>
+                <div id="contactMessage" class="search-message"></div>
+            </div>
+        </section>
+
         <!-- Footer -->
         <footer class="footer">
+            <p>gracias x ver esta jalada, hice mi mayor esfuerzo </p>
             <p>&copy; 2025 Mi Portafolio. Todos los derechos reservados.</p>
         </footer>
     </main>
 
-    <script src="script.js"></script>
+        <!-- Servicios shared (usa auth, getProjects, getUser, etc.) -->
+        <script src="../services.js"></script>
+        <script src="script.js"></script>
+        
+        <!-- Debug panel (temporal) -->
+        <div id="debugPanel" style="position:fixed;right:12px;bottom:12px;width:360px;max-width:calc(100% - 24px);background:rgba(255,255,255,0.95);color:#111;border-radius:8px;box-shadow:0 8px 30px rgba(0,0,0,0.25);z-index:9999;font-family:monospace;font-size:12px;">
+            <div style="display:flex;align-items:center;justify-content:space-between;padding:8px 10px;border-bottom:1px solid rgba(0,0,0,0.06);">
+                <strong style="font-size:13px;color:#444;">Debug — Perfil</strong>
+                <button id="debugClose" style="background:#6b46c1;color:white;border:none;border-radius:6px;padding:4px 8px;cursor:pointer;font-weight:700">Cerrar</button>
+            </div>
+            <pre id="debugContent" style="white-space:pre-wrap;padding:10px;max-height:320px;overflow:auto;margin:0;color:#111;background:transparent;"></pre>
+        </div>
+        
+                <!-- Embedded personal.json fallback (helps when opening via file://) -->
+                <script id="personalJsonData" type="application/json">
+{
+    "nombre": "Rafael García",
+    "puesto": "Desarrollador Frontend",
+    "foto": "fotoperfil.jpg",
+    "bio": "Estudiante de Ingeniería en Sistemas en ITSON. Apasionado por construir interfaces limpias y funcionales. Especializado en JavaScript, HTML5 y CSS3. Siempre buscando aprender nuevas tecnologías y mejorar mis habilidades.",
+    "estudios": [
+        { "institucion": "ITSON", "grado": "Ingeniería en Sistemas", "periodo": "2021 - Presente" }
+    ],
+    "experiencia": [
+        { "empresa": "Freelance", "puesto": "Desarrollador Backend", "periodo": "2024 - Presente", "descripcion": "Desarrollo de sitios web y aplicaciones con JavaScript y Node.js" }
+    ],
+    "conocimientos": [
+        "JavaScript",
+        "HTML5",
+        "CSS3",
+        "Node.js",
+        "Express.js",
+        "MongoDB",
+        "APIs REST",
+        "Git/GitHub",
+        "Responsive Design",
+        "React (en aprendizaje)"
+    ],
+    "proyectos": [
+        {
+            "titulo": "Reserva App",
+            "descripcion": "Aplicacion para reservar eventos tipo fiesta",
+            "tecnologias": ["Python", "SQLite"],
+            "repositorio": "https://github.com/Kingsama21/todo-app",
+            "demo": "",
+            "imagen": "fotoperfil.jpg"
+        },
+        {
+            "titulo": "BackOffice Portafolio",
+            "descripcion": "Dashboard personal para gestionar proyectos, con sistema de autenticación y panel administrativo.",
+            "tecnologias": ["HTML5", "CSS3", "JavaScript", "Vanilla JS"],
+            "repositorio": "https://github.com/Kingsama21/BackOffice",
+            "demo": "https://kingsama21.github.io/BackOffice/",
+            "imagen": "fotoperfil.jpg"
+        },
+        {
+            "titulo": "Supplex",
+            "descripcion": "Punto de venta para suplementacion.",
+            "tecnologias": ["Python"],
+            "repositorio": "https://github.com/Kingsama21/Supplex",
+            "demo": "",
+            "imagen": "fotoperfil.jpg"
+        }
+    ]
+}
+                </script>
 </body>
 </html>
