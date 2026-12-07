@@ -13,9 +13,12 @@
     <main class="container">
       <header class="card">
         <div style="display: flex; justify-content: space-between; align-items: center;">
-          <div>
-            <h1>Bienvenido al BackOffice</h1>
-            <p class="lead" id="userGreeting">Cargando usuario...</p>
+          <div class="user-header">
+            <img class="avatar" src="Portafolio/fotoperfil.jpg" alt="Foto de perfil" width="72" height="72" />
+            <div>
+              <h1>Bienvenido al BackOffice</h1>
+              <p class="lead" id="userGreeting">Cargando usuario...</p>
+            </div>
           </div>
           <div style="display: flex; gap: 1rem;">
             <a href="Portafolio/index.html" class="btn" style="text-decoration: none;">Mi Portafolio</a>
@@ -27,7 +30,11 @@
       <!-- Panel de Proyectos -->
       <section class="card">
         <h2>Mis Proyectos</h2>
-        <button id="newProjectBtn" class="btn" style="margin-bottom: 1.5rem;">+ Nuevo Proyecto</button>
+        <div style="display: flex; flex-wrap: wrap; gap: 0.75rem; margin-bottom: 1.5rem;">
+          <button id="newProjectBtn" class="btn">+ Nuevo Proyecto</button>
+          <button id="importGithubBtn" class="btn btn-outline" type="button" title="Agrega a tu cuenta los proyectos de tu GitHub que aún no tengas">⬇ Importar desde GitHub</button>
+        </div>
+        <p id="importStatus" class="lead" role="status" style="display:none; margin-bottom: 1rem;"></p>
 
         <!-- Formulario para agregar/editar proyecto (inicialmente oculto) -->
         <div id="projectFormContainer" style="display: none; margin-bottom: 2rem; padding: 1.5rem; background: #f9fafb; border-radius: 8px; border: 1px solid #e5e7eb;">
@@ -77,6 +84,7 @@
       </section>
     </main>
 
+    <script src="Scripts/github-projects.js"></script>
     <script src="Scripts/home.js"></script>
   </body>
 </html>

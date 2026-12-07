@@ -5,12 +5,7 @@
  * - Asume que `../services.js` está incluido y provee: getProjects(), getUser(), isAuthenticated()
  */
 
-// Escapar para seguridad
-function escapeHtml(str) {
-  const div = document.createElement('div');
-  div.textContent = str || '';
-  return div.innerHTML;
-}
+// escapeHtml() y safeUrl() vienen de ../services.js
 
 function renderProjects(projects) {
   const container = document.getElementById('projectsContainer');
@@ -25,26 +20,32 @@ function renderProjects(projects) {
     .map(project => {
       // soportar ambas estructuras: { title, description, technologies, repository, images[] }
       // o la variante en español desde personal.json: { titulo, descripcion, tecnologias, repositorio, imagen }
-      const img = (project.images && project.images[0]) || project.imagen || project.image || project.images || '';
+      const rawImg = (project.images && project.images[0]) || project.imagen || project.image || '';
+      const img = safeUrl(rawImg, { allowDataImage: true });
+      // Logos/ilustraciones: mostrar completas (contain) sobre un fondo de color en vez de recortarlas
+      const contain = project.imagenAjuste === 'contain';
+      const bg = /^#[0-9a-f]{3,8}$/i.test(project.imagenFondo || '') ? project.imagenFondo : '';
       const title = project.title || project.titulo || 'Sin título';
       const description = project.description || project.descripcion || '';
       const techArray = project.technologies || project.tecnologias || [];
-      const repo = project.repository || project.repositorio || project.repo || '';
+      const repo = safeUrl(project.repository || project.repositorio || project.repo || '');
+      const demo = safeUrl(project.demo || '');
 
       const techs = techArray && techArray.length
         ? `<div class="project-technologies">${techArray.map(t=>`<span class="tech-badge">${escapeHtml(t)}</span>`).join('')}</div>`
         : '';
 
       const repoBtn = repo ? `<a href="${escapeHtml(repo)}" target="_blank" rel="noopener noreferrer" class="btn-link btn-repo">🔗 Repositorio</a>` : '';
+      const demoBtn = demo ? `<a href="${escapeHtml(demo)}" target="_blank" rel="noopener noreferrer" class="btn-link btn-demo">🌐 Demo</a>` : '';
 
       return `
         <div class="project-card">
-          ${img ? `<div class="project-image"><img src="${img}" alt="${escapeHtml(title)}"></div>` : `<div class="project-image"><span>📁</span></div>`}
+          ${img ? `<div class="project-image${contain ? ' is-contain' : ''}"${contain && bg ? ` style="background:${bg}"` : ''}><img src="${escapeHtml(img)}" alt="${escapeHtml(title)}" loading="lazy"></div>` : `<div class="project-image"><span>📁</span></div>`}
           <div class="project-content">
             <h3>${escapeHtml(title)}</h3>
             <p>${escapeHtml(description)}</p>
             ${techs}
-            <div class="project-links">${repoBtn}</div>
+            <div class="project-links">${repoBtn}${demoBtn}</div>
           </div>
         </div>
       `;
@@ -76,9 +77,21 @@ function applyProfileToDOM(data) {
   if (puestoEl) puestoEl.textContent = data.puesto || data.title || data.role || '';
   if (bioEl) bioEl.textContent = data.bio || data.description || '';
 
-  if (githubEl) githubEl.href = data.github || data.githubUrl || data.github_link || '#';
-  if (linkedinEl) linkedinEl.href = data.linkedin || data.linkedinUrl || data.linkedin_link || '#';
-  if (emailEl) emailEl.href = data.email ? `mailto:${data.email}` : (data.correo ? `mailto:${data.correo}` : '#');
+  // Mostrar cada enlace solo si hay un valor válido; si no, ocultarlo
+  function setLink(el, href) {
+    if (!el) return;
+    if (href) {
+      el.href = href;
+      el.style.display = '';
+    } else {
+      el.removeAttribute('href');
+      el.style.display = 'none';
+    }
+  }
+  setLink(githubEl, safeUrl(data.github || data.githubUrl || data.github_link || ''));
+  setLink(linkedinEl, safeUrl(data.linkedin || data.linkedinUrl || data.linkedin_link || ''));
+  const mail = data.email || data.correo || '';
+  setLink(emailEl, mail ? `mailto:${encodeURIComponent(mail).replace(/%40/g, '@')}` : '');
 }
 
 async function loadFallbackPersonal() {
@@ -126,27 +139,33 @@ document.addEventListener('DOMContentLoaded', async () => {
   }
 
   // 2) projects: if authenticated, fetch from API (BackOffice); else fallback to personal.json
-  let projects = [];
-  let fallback = { projects: [], profile: {} };
+  // El perfil (bio, puesto, conocimientos, links) siempre sale de personal.json,
+  // con o sin sesión. La sesión solo cambia el origen de los proyectos.
+  const fallback = await loadFallbackPersonal();
+  let projects = fallback.projects || [];
 
-  if (typeof isAuthenticated === 'function' && isAuthenticated()) {
+  if (typeof isAuthenticated === 'function' && isAuthenticated() && typeof getProjects === 'function') {
     try {
-      if (typeof getProjects === 'function') {
-        projects = await getProjects();
+      const apiProjects = await getProjects();
+      if (Array.isArray(apiProjects) && apiProjects.length > 0) {
+        // La API no guarda cómo ajustar la imagen: se toma de personal.json si el repositorio coincide
+        const meta = new Map((fallback.projects || []).map(p => [String(p.repositorio || '').toLowerCase(), p]));
+        projects = apiProjects.map(p => {
+          const m = meta.get(String(p.repository || '').toLowerCase());
+          return m ? Object.assign({}, p, { imagenAjuste: m.imagenAjuste, imagenFondo: m.imagenFondo }) : p;
+        });
       }
     } catch (err) {
-      console.error('Error obteniendo proyectos desde API:', err);
-      // try fallback
-      fallback = await loadFallbackPersonal();
-      projects = fallback.projects || [];
+      console.error('Error obteniendo proyectos desde API, usando personal.json:', err);
     }
-  } else {
-    fallback = await loadFallbackPersonal();
-    projects = fallback.projects || [];
   }
 
-  // Merge profile: use fallback values and let profileFromUser override only provided fields
-  const mergedProfile = Object.assign({}, fallback.profile || {}, profileFromUser || {});
+  // Merge profile: personal.json es la base; del usuario de sesión solo tomamos el email
+  // (el objeto user de la API trae campos como name/title que pisarían los del perfil)
+  const mergedProfile = Object.assign({}, fallback.profile || {});
+  if (profileFromUser && profileFromUser.email && !mergedProfile.email) {
+    mergedProfile.email = profileFromUser.email;
+  }
   // Debugging logs: print profiles to console to help identify missing fields
   try {
     console.log('Portafolio: profileFromUser =', profileFromUser);
@@ -185,9 +204,9 @@ document.addEventListener('DOMContentLoaded', async () => {
     // ignore
   }
 
-  // Conocimientos: renderizar si vienen de mergedProfile.tecnologias o fallback
+  // Conocimientos: personal.json los guarda en `conocimientos` (se aceptan alias por compatibilidad)
   const conocimientosContainer = document.getElementById('conocimientosContainer');
-  const techs = mergedProfile.tecnologias || mergedProfile.tecnology || mergedProfile.technologies || [];
+  const techs = mergedProfile.conocimientos || mergedProfile.tecnologias || mergedProfile.technologies || [];
   if (conocimientosContainer) {
     conocimientosContainer.innerHTML = techs.length
       ? techs.map(t => `<div class="tech-item"><i class="fas fa-code"></i><p>${escapeHtml(t)}</p></div>`).join('')
@@ -202,7 +221,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       const name = document.getElementById('contactName').value.trim();
       const email = document.getElementById('contactEmail').value.trim();
       const message = document.getElementById('contactMessage').value.trim();
-      const out = document.getElementById('contactMessage');
+      const out = document.getElementById('contactFeedback');
       if (!name || !email || !message) {
         if (out) { out.textContent = 'Completa todos los campos.'; out.className = 'search-message error'; }
         return;

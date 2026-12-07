@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>BackOffice</title>
+    <meta name="description" content="BackOffice: gestor de proyectos y portafolio." />
+    <!-- Sin JavaScript: ir a Login -->
+    <noscript><meta http-equiv="refresh" content="0; url=Login.html" /></noscript>
+    <script src="services.js"></script>
+    <script>
+      // Con sesión → Home; sin sesión → Login
+      window.location.replace(isAuthenticated() ? 'Home.html' : 'Login.html');
+    </script>
+  </head>
+  <body>
+    <p>Redirigiendo… <a href="Login.html">Ir a Iniciar sesión</a></p>
+  </body>
+</html>

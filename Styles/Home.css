@@ -50,6 +50,22 @@ body::before {
   margin-bottom: 1.5rem;
 }
 
+.user-header {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.avatar {
+  width: 72px;
+  height: 72px;
+  flex: none;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 3px solid var(--gradiente-inicio);
+  box-shadow: 0 6px 18px rgba(102, 126, 234, 0.35);
+}
+
 h1 {
   font-size: 1.8rem;
   margin-bottom: 0.5rem;
@@ -103,13 +119,13 @@ p {
 
 .btn-outline {
   background: transparent;
-  color: var(--text-color);
-  border: 1px solid var(--border);
+  color: var(--color-texto);
+  border: 1px solid var(--borde);
 }
 
 .btn-outline:hover {
   background: #f3f4f6;
-  border-color: var(--muted);
+  border-color: var(--color-texto-suave);
 }
 
 /* Project card styles */

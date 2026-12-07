@@ -38,30 +38,49 @@ document.addEventListener('DOMContentLoaded', function () {
         return;
       }
 
-      container.innerHTML = projects.map(project => `
+      // Todo dato que viene de la API se escapa: se muestra como texto, nunca como HTML
+      container.innerHTML = projects.map(project => {
+        const img = safeUrl(project.images && project.images[0], { allowDataImage: true });
+        const repo = safeUrl(project.repository);
+        const techs = Array.isArray(project.technologies) ? project.technologies : [];
+        const id = escapeHtml(project._id);
+        return `
         <div class="project-card">
-          ${project.images && project.images[0] ? `
+          ${img ? `
             <div class="project-image">
-              <img src="${project.images[0]}" alt="${(project.title||'')} preview">
+              <img src="${escapeHtml(img)}" alt="${escapeHtml(project.title)} preview">
             </div>
           ` : ''}
           <div class="project-content">
-            <h3>${project.title}</h3>
-            <p>${project.description}</p>
-            ${project.technologies && project.technologies.length > 0 ? `<div class="project-technologies">${project.technologies.map(t=>`<span class="tech-badge">${t}</span>`).join('')}</div>` : ''}
-            ${project.repository ? `<p style="margin-top:0.5rem;"><a href="${project.repository}" target="_blank" style="color: #2b6cb0; text-decoration: none;">Ver repositorio</a></p>` : ''}
+            <h3>${escapeHtml(project.title)}</h3>
+            <p>${escapeHtml(project.description)}</p>
+            ${techs.length > 0 ? `<div class="project-technologies">${techs.map(t => `<span class="tech-badge">${escapeHtml(t)}</span>`).join('')}</div>` : ''}
+            ${repo ? `<p style="margin-top:0.5rem;"><a href="${escapeHtml(repo)}" target="_blank" rel="noopener noreferrer" style="color: #2b6cb0; text-decoration: none;">Ver repositorio</a></p>` : ''}
             <div style="display: flex; gap: 0.5rem; margin-top:0.75rem;">
-              <button onclick="editProject('${project._id}')" class="btn" style="padding: 0.5rem 1rem; font-size: 0.9rem;">✏️ Editar</button>
-              <button onclick="deleteProjectConfirm('${project.__id || project._id}', '${project.title}')" class="btn btn-outline" style="padding: 0.5rem 1rem; font-size: 0.9rem;">🗑️ Eliminar</button>
+              <button type="button" data-action="edit" data-id="${id}" class="btn" style="padding: 0.5rem 1rem; font-size: 0.9rem;">✏️ Editar</button>
+              <button type="button" data-action="delete" data-id="${id}" data-title="${escapeHtml(project.title)}" class="btn btn-outline" style="padding: 0.5rem 1rem; font-size: 0.9rem;">🗑️ Eliminar</button>
             </div>
           </div>
         </div>
-      `).join('');
+      `;
+      }).join('');
     } catch (error) {
       console.error(error);
       const el = document.getElementById('projectsList');
-      if (el) el.innerHTML = `<p style="color: red;">Error al cargar proyectos: ${error.message}</p>`;
+      if (el) el.innerHTML = `<p style="color: red;">Error al cargar proyectos: ${escapeHtml(error.message)}</p>`;
     }
+  }
+
+  // Delegación de eventos para Editar/Eliminar (sin onclick inline)
+  const projectsListEl = document.getElementById('projectsList');
+  if (projectsListEl) {
+    projectsListEl.addEventListener('click', function (e) {
+      const btn = e.target.closest('button[data-action]');
+      if (!btn) return;
+      const id = btn.dataset.id;
+      if (btn.dataset.action === 'edit') editProject(id);
+      else if (btn.dataset.action === 'delete') deleteProjectConfirm(id, btn.dataset.title);
+    });
   }
 
   // Mostrar formulario para nuevo proyecto
@@ -90,7 +109,18 @@ document.addEventListener('DOMContentLoaded', function () {
 
   function showImagePreview(src) {
     if (!imagePreviewContainer || !imagePreviewEl) return;
-    imagePreviewEl.innerHTML = `<img src="${src}" alt="preview" style="max-width:100%;border-radius:6px;"/>`;
+    const safeSrc = safeUrl(src, { allowDataImage: true });
+    imagePreviewEl.textContent = '';
+    if (!safeSrc) {
+      window.__selectedImageData = null;
+      imagePreviewContainer.style.display = 'none';
+      return;
+    }
+    const imgEl = document.createElement('img');
+    imgEl.src = safeSrc;
+    imgEl.alt = 'preview';
+    imgEl.style.cssText = 'max-width:100%;border-radius:6px;';
+    imagePreviewEl.appendChild(imgEl);
     imagePreviewContainer.style.display = 'block';
     // keep selected data
     window.__selectedImageData = src;
@@ -255,6 +285,62 @@ document.addEventListener('DOMContentLoaded', function () {
       console.error(error);
     }
   };
+
+  // Importar a la API los proyectos de GitHub (Scripts/github-projects.js) que aún no existan.
+  // Se hace con la sesión del usuario: no se pide ni se guarda ninguna credencial.
+  const importBtn = document.getElementById('importGithubBtn');
+  const importStatus = document.getElementById('importStatus');
+  if (importBtn) {
+    importBtn.addEventListener('click', async function () {
+      const seed = Array.isArray(window.GITHUB_PROJECTS) ? window.GITHUB_PROJECTS : [];
+      if (!seed.length) {
+        alert('No hay proyectos de GitHub configurados en Scripts/github-projects.js');
+        return;
+      }
+
+      const say = (msg) => { importStatus.style.display = 'block'; importStatus.textContent = msg; };
+      importBtn.disabled = true;
+      try {
+        // Evitar duplicados: se compara por repositorio (o por título si no hay repositorio)
+        const existing = (await getProjects()) || [];
+        const norm = (s) => String(s || '').trim().toLowerCase().replace(/\.git$|\/$/g, '');
+        const haveRepos = new Set(existing.map(p => norm(p.repository)).filter(Boolean));
+        const haveTitles = new Set(existing.map(p => norm(p.title)));
+        const pending = seed.filter(p => !haveRepos.has(norm(p.repository)) && !haveTitles.has(norm(p.title)));
+
+        if (!pending.length) {
+          say('Ya tienes todos tus proyectos de GitHub en el BackOffice. No hay nada que importar.');
+          return;
+        }
+        if (!confirm(`Se agregarán ${pending.length} proyecto(s) de GitHub a tu cuenta:\n\n• ${pending.map(p => p.title).join('\n• ')}\n\n¿Continuar?`)) {
+          return;
+        }
+
+        const failed = [];
+        let done = 0;
+        for (const p of pending) {
+          say(`Importando ${done + 1} de ${pending.length}: ${p.title}…`);
+          try {
+            await createProject(p);
+            done++;
+          } catch (err) {
+            console.error('Import error', p.title, err);
+            failed.push(`${p.title} (${err.message})`);
+          }
+        }
+
+        say(failed.length
+          ? `Importados ${done} de ${pending.length}. Fallaron: ${failed.join('; ')}`
+          : `Listo: se importaron ${done} proyecto(s).`);
+        await loadProjects();
+      } catch (error) {
+        alert(`Error al importar: ${error.message}`);
+        console.error(error);
+      } finally {
+        importBtn.disabled = false;
+      }
+    });
+  }
 
   // Logout
   const logoutBtn = document.getElementById('logoutBtn');

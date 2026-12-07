@@ -1,0 +1,13 @@
+# Visual Studio
+.vs/
+*.suo
+*.user
+
+# Sistema operativo
+Thumbs.db
+.DS_Store
+
+# Entorno / secretos
+.env
+.env.*
+node_modules/

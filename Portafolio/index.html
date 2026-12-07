@@ -85,7 +85,7 @@
                     </div>
                     <button type="submit" class="btn-search">Enviar</button>
                 </form>
-                <div id="contactMessage" class="search-message"></div>
+                <div id="contactFeedback" class="search-message" role="status"></div>
             </div>
         </section>
 
@@ -112,54 +112,149 @@
                 <!-- Embedded personal.json fallback (helps when opening via file://) -->
                 <script id="personalJsonData" type="application/json">
 {
-    "nombre": "Rafael García",
-    "puesto": "Desarrollador Frontend",
-    "foto": "fotoperfil.jpg",
-    "bio": "Estudiante de Ingeniería en Sistemas en ITSON. Apasionado por construir interfaces limpias y funcionales. Especializado en JavaScript, HTML5 y CSS3. Siempre buscando aprender nuevas tecnologías y mejorar mis habilidades.",
-    "estudios": [
-        { "institucion": "ITSON", "grado": "Ingeniería en Sistemas", "periodo": "2021 - Presente" }
-    ],
-    "experiencia": [
-        { "empresa": "Freelance", "puesto": "Desarrollador Backend", "periodo": "2024 - Presente", "descripcion": "Desarrollo de sitios web y aplicaciones con JavaScript y Node.js" }
-    ],
-    "conocimientos": [
-        "JavaScript",
+  "nombre": "Rafael García",
+  "puesto": "Desarrollador de Software",
+  "foto": "fotoperfil.jpg",
+  "github": "https://github.com/Kingsama21",
+  "bio": "Estudiante de Ingeniería en Software en el ITSON. Me gusta construir aplicaciones completas, desde interfaces limpias hasta APIs y bases de datos. Trabajo con JavaScript, Java, Python, C# y Flutter, y siempre estoy aprendiendo nuevas tecnologías.",
+  "estudios": [
+    {
+      "institucion": "ITSON",
+      "grado": "Ingeniería en Software",
+      "periodo": "2021 - Presente"
+    }
+  ],
+  "experiencia": [
+    {
+      "empresa": "Freelance",
+      "puesto": "Desarrollador Backend",
+      "periodo": "2024 - Presente",
+      "descripcion": "Desarrollo de sitios web y aplicaciones con JavaScript y Node.js"
+    }
+  ],
+  "conocimientos": [
+    "JavaScript",
+    "TypeScript",
+    "HTML5",
+    "CSS3",
+    "Java",
+    "Python",
+    "C#",
+    "Dart / Flutter",
+    "React",
+    "Node.js",
+    "Firebase",
+    "SQL Server",
+    "SQLite",
+    "Git / GitHub",
+    "Pruebas unitarias (Jest)",
+    "Diseño responsivo"
+  ],
+  "proyectos": [
+    {
+      "titulo": "SkillRank",
+      "descripcion": "Aplicación para registrar proyectos académicos, clasificarlos por categoría y generar un ranking automático por calificación, con estadísticas en tiempo real.",
+      "tecnologias": [
+        "Flutter",
+        "Dart",
+        "Firebase"
+      ],
+      "repositorio": "https://github.com/Kingsama21/SkillRank",
+      "demo": "",
+      "imagen": ""
+    },
+    {
+      "titulo": "Sistema Comanda · Dumplings del Dragón",
+      "descripcion": "Sistema de pedidos para un restaurante de dumplings: mesas compartidas en tiempo real entre dispositivos, envío a cocina y servicio a domicilio.",
+      "tecnologias": [
+        "React",
+        "TypeScript",
+        "Vite",
+        "Firebase",
+        "Tailwind CSS",
+        "Electron"
+      ],
+      "repositorio": "https://github.com/Kingsama21/SistemaPODumplings",
+      "demo": "",
+      "imagen": "img/dumplings.jpeg",
+      "imagenAjuste": "contain",
+      "imagenFondo": "#000000"
+    },
+    {
+      "titulo": "GameVault",
+      "descripcion": "Proyecto final de Aplicaciones Web (ITSON): aplicación en Java con Servlets, JSP y JSTL para administrar una colección de videojuegos sobre SQL Server.",
+      "tecnologias": [
+        "Java",
+        "Jakarta Servlet",
+        "JSP",
+        "Maven",
+        "SQL Server"
+      ],
+      "repositorio": "https://github.com/Kingsama21/ProyectoFinal-GameVault",
+      "demo": "",
+      "imagen": ""
+    },
+    {
+      "titulo": "Reserva App",
+      "descripcion": "Aplicación para reservar eventos de un local (Haciendita Emyraf), con base de datos local y pruebas.",
+      "tecnologias": [
+        "Python",
+        "SQLite"
+      ],
+      "repositorio": "https://github.com/Kingsama21/ReservaApp",
+      "demo": "",
+      "imagen": "img/reservaapp.png",
+      "imagenAjuste": "contain",
+      "imagenFondo": "#ffffff"
+    },
+    {
+      "titulo": "BackOffice",
+      "descripcion": "Gestor de proyectos con autenticación JWT y CRUD completo, conectado a la Portfolio API. Incluye un portafolio público.",
+      "tecnologias": [
         "HTML5",
         "CSS3",
+        "JavaScript"
+      ],
+      "repositorio": "https://github.com/Kingsama21/BackOffice",
+      "demo": "https://kingsama21.github.io/BackOffice/",
+      "imagen": ""
+    },
+    {
+      "titulo": "Supplex",
+      "descripcion": "Punto de venta para una tienda de suplementos, hecho solo con Python.",
+      "tecnologias": [
+        "Python"
+      ],
+      "repositorio": "https://github.com/Kingsama21/Supplex",
+      "demo": "",
+      "imagen": ""
+    },
+    {
+      "titulo": "Pruebas Unitarias",
+      "descripcion": "Práctica de pruebas unitarias con Jest sobre un módulo de órdenes, productos y servicios.",
+      "tecnologias": [
+        "JavaScript",
         "Node.js",
-        "Express.js",
-        "MongoDB",
-        "APIs REST",
-        "Git/GitHub",
-        "Responsive Design",
-        "React (en aprendizaje)"
-    ],
-    "proyectos": [
-        {
-            "titulo": "Reserva App",
-            "descripcion": "Aplicacion para reservar eventos tipo fiesta",
-            "tecnologias": ["Python", "SQLite"],
-            "repositorio": "https://github.com/Kingsama21/todo-app",
-            "demo": "",
-            "imagen": "fotoperfil.jpg"
-        },
-        {
-            "titulo": "BackOffice Portafolio",
-            "descripcion": "Dashboard personal para gestionar proyectos, con sistema de autenticación y panel administrativo.",
-            "tecnologias": ["HTML5", "CSS3", "JavaScript", "Vanilla JS"],
-            "repositorio": "https://github.com/Kingsama21/BackOffice",
-            "demo": "https://kingsama21.github.io/BackOffice/",
-            "imagen": "fotoperfil.jpg"
-        },
-        {
-            "titulo": "Supplex",
-            "descripcion": "Punto de venta para suplementacion.",
-            "tecnologias": ["Python"],
-            "repositorio": "https://github.com/Kingsama21/Supplex",
-            "demo": "",
-            "imagen": "fotoperfil.jpg"
-        }
-    ]
+        "Jest"
+      ],
+      "repositorio": "https://github.com/Kingsama21/PruebasUnitarias",
+      "demo": "",
+      "imagen": ""
+    },
+    {
+      "titulo": "Métodos Numéricos",
+      "descripcion": "Asignaciones de Métodos Numéricos en C#: error absoluto y relativo, Gauss-Seidel y métodos de regresión, con pruebas.",
+      "tecnologias": [
+        "C#",
+        ".NET"
+      ],
+      "repositorio": "https://github.com/Kingsama21/MetodosNumericos",
+      "demo": "",
+      "imagen": ""
+    }
+  ],
+  "linkedin": "https://www.linkedin.com/in/rafael-garcia-6a468844a/",
+  "email": "rafael.garcia.prado.1303@gmail.com"
 }
                 </script>
 </body>

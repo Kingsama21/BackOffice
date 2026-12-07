@@ -7,6 +7,41 @@
 const API_BASE = "https://portfolio-api-three-black.vercel.app/api/v1";
 
 /**
+ * ==================== UTILIDADES DE SEGURIDAD ====================
+ */
+
+/**
+ * Escapa texto para insertarlo en HTML (contenido y atributos entre comillas)
+ * @param {*} value
+ * @returns {string}
+ */
+function escapeHtml(value) {
+  return String(value == null ? "" : value)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+/**
+ * Devuelve la URL solo si es segura (http, https, ruta relativa o imagen data:).
+ * Bloquea esquemas como javascript:. Devuelve "" si no es válida.
+ * @param {string} url
+ * @param {{allowDataImage?: boolean}} [opts]
+ * @returns {string}
+ */
+function safeUrl(url, opts) {
+  const u = String(url == null ? "" : url).trim();
+  if (!u) return "";
+  if (opts && opts.allowDataImage && /^data:image\/(png|jpe?g|gif|webp|svg\+xml);base64,/i.test(u)) return u;
+  if (/^https?:\/\//i.test(u)) return u;
+  // Ruta relativa: sin esquema (ni "algo:") y sin "//" inicial
+  if (!/^[a-z][a-z0-9+.-]*:/i.test(u) && !u.startsWith("//")) return u;
+  return "";
+}
+
+/**
  * ==================== AUTENTICACIÓN ====================
  */
 
